@@ -58,7 +58,7 @@ for(let k of q)for(let j of rev[k])if(!v[j]&&(v[k]<0||!--left[j])){v[j]=-v[k];d[
 return cache={g,v,d};
 }
 /* ---------- fast search core (typed arrays, make/unmake) ---------- */
-const params={step:100,tempo:30,wall:150,wallK:[99,14,10,8,7,6],lmr:3};
+const params={step:100,tempo:30,wall:150,wallK:[99,14,10,8,7,6]};
 const WIN=30000,INF=32000,MAXP=64,TT_BITS=19,TT_MASK=(1<<TT_BITS)-1,TIMEOUT={};
 const NB=new Int8Array(324).fill(-1),BLK=new Uint8Array(324);
 for(let a=0;a<81;a++){
@@ -281,10 +281,8 @@ lastWall[ply+1]=ply+1;
 }
 if(i===0)v=-node(u,depth-1,-beta,-alpha,ply+1,nh1,nh2);
 else{
-let red=0;
-if(m>=100&&depth>=3&&i>=params.lmr)red=1;
-v=-node(u,depth-1-red,-alpha-1,-alpha,ply+1,nh1,nh2);
-if(v>alpha&&(v<beta||red))v=-node(u,depth-1,-beta,-alpha,ply+1,nh1,nh2);
+v=-node(u,depth-1,-alpha-1,-alpha,ply+1,nh1,nh2);
+if(v>alpha&&v<beta)v=-node(u,depth-1,-beta,-alpha,ply+1,nh1,nh2);
 }
 if(m<100)pos[t]=a;else{setWall(m-100,false);nw[t]++}
 if(v>best){best=v;bestM=m}
