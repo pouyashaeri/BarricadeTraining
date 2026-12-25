@@ -1,0 +1,8 @@
+{
+  "name": "barricade-training",
+  "private": true,
+  "scripts": {
+    "test": "node test/rules.test.js",
+    "arena": "node test/arena.js"
+  }
+}
