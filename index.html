@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{color-scheme:dark;--blue:#78b5ff;--green:#69e6b4;--gold:#ffda8e;--red:#ff8792;--muted:#91a7c2}
+body{margin:0;background:radial-gradient(ellipse at top,#192b43,#0b111b 65%);color:#edf3ff;font-family:system-ui,-apple-system,sans-serif;min-height:100vh}
+main{max-width:550px;margin:auto;padding:14px 13px 32px}
+.row,header,.player{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{background:linear-gradient(145deg,#325a94,#182e4e);border:1px solid #456da1;border-radius:13px;width:41px;height:41px;display:grid;place-items:center}
+h1{font-size:22px;letter-spacing:-.9px;margin:0}
+h1 span{color:var(--blue)}
+small{font-size:11px;color:var(--muted)}
+button,select,textarea{font:600 13px system-ui;background:#1b283b;color:#e5efff;border:1px solid #344661;border-radius:11px;padding:11px 9px;cursor:pointer;touch-action:manipulation}
+button:active{background:#33527e}
+button:disabled{opacity:.35;cursor:default}
+select{font-size:12px;padding:10px 7px;max-width:100%}
+#new{background:#285da9;border-color:#4d87df;color:white;padding:11px 13px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);background:#101824;border:1px solid #29384d;padding:5px;border-radius:14px;gap:4px;margin:15px 0 12px}
+.tabs button{background:transparent;color:#95a9c4;border:none;font-size:12px;padding:10px 2px}
+.tabs .active{background:#294b7b;color:white}
+.settings{margin-bottom:12px}
+#level{color:#ffda89;background:#32291a;border-color:#71572c}
+label{display:flex;align-items:center;gap:5px;font-size:12px;color:#c2d1e5}
+input{accent-color:#659fff;width:16px;height:16px;margin:0}
+.player{justify-content:flex-start;padding:11px 12px;background:#171f2c;border:1px solid #2e3b50;border-radius:15px}
+#blue.active{background:linear-gradient(110deg,#1d3658,#17263c);border-color:#466fa7}
+#red.active{background:linear-gradient(110deg,#3b2530,#231c27);border-color:#904956}
+.avatar{height:34px;width:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:19px}
+.red{background:linear-gradient(145deg,#ffafa7,#d4334c)}
+.blue{background:linear-gradient(145deg,#acdaff,#2465cf)}
+.player b{font-size:15px}
+.pos{font:11px monospace;color:#b7c9e3;padding:3px 5px;background:#ffffff0d;border-radius:5px}
+.stock{display:flex;align-items:center;gap:3px;margin-top:5px}
+.stock i{width:5px;height:12px;display:block;border-radius:2px}
+.distance{margin-left:auto;text-align:right}
+.distance strong{font-size:23px;line-height:1.1;display:block}
+#board{display:block;width:100%;max-height:50vh;margin:5px auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#status{text-align:center;padding:10px 0;min-height:38px;font-size:13px;font-weight:650;color:var(--blue)}
+.controls,.tools{display:grid;grid-template-columns:1fr 1.25fr 1.25fr;gap:7px}
+.controls button{height:60px;display:flex;align-items:center;flex-direction:column;justify-content:center;gap:6px;font-size:12px;padding:5px;user-select:none;-webkit-user-select:none}
+.controls b{font-size:19px;color:#78b1ff;line-height:1}
+.controls .active{background:#244775;border-color:#5c9bf8}
+.drag{touch-action:none;cursor:grab;-webkit-touch-callout:none}
+.tools{grid-template-columns:1fr 1.4fr 1fr;margin:9px 0}
+.tools button{padding:11px 4px;font-size:12px}
+#hint{background:#322b1e;border-color:#5e4e2e;color:#fbd68d}
+#confirm{width:100%;margin-top:8px;background:#164932;color:#8bedc1;border-color:#34835f}
+.help{text-align:center;font-size:11px;color:#88a0bf;margin:8px 0}
+.panel{background:linear-gradient(140deg,#1d304a,#151e2d);padding:15px;border:1px solid #364f70;border-radius:16px;margin:12px 0}
+.kicker{font-size:10px;font-weight:800;letter-spacing:1.7px;color:#9ac4ff}
+#best,h2{font-size:19px;color:#ffdb92;font-weight:750;margin:9px 0;letter-spacing:-.4px}
+p,#reason,#feedback{font-size:13px;line-height:1.6;color:#c8d8ef;margin:6px 0}
+#feedback{border-top:1px solid #354966;padding-top:10px;margin-top:10px}
+#feedback:empty{display:none}
+#info{font-size:11px;color:#8fa7c6;margin-top:8px}
+#progress{height:3px;border-radius:4px;overflow:hidden;background:#2e425d;margin-top:10px}
+#progress i{display:block;width:35%;height:100%;background:#74acff;animation:load 1.3s infinite ease-in-out}
+@keyframes load{from{transform:translateX(-105%)}to{transform:translateX(310%)}}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);padding:13px 0;background:#151d29;border:1px solid #2a394f;border-radius:15px;margin-top:12px}
+.metrics div{text-align:center;border-right:1px solid #33435b}
+.metrics div:last-child{border:none}
+.metrics b{font-size:19px;display:block}
+details,.rule{background:#151e2b;border:1px solid #2b3a50;border-radius:14px;padding:13px;margin-top:10px;font-size:13px;line-height:1.6;color:#bacce2}
+summary{color:#d8e5fa;font-weight:650;cursor:pointer}
+details button,.rule button{width:100%;margin-top:8px}
+#history{font:13px monospace;max-height:200px;overflow:auto;margin-top:8px}
+.historyrow{display:grid;grid-template-columns:34px 1fr 1fr;padding:7px 0;border-top:1px solid #2c394d}
+textarea{width:100%;margin-top:8px;font:12px monospace;background:#101722;resize:vertical}
+#ghost{position:fixed;pointer-events:none;z-index:99;transform:translate(-50%,-50%);border-radius:10px;background:#76afff}
+#training select{width:100%;margin-bottom:7px}
+#question{font-size:14px;color:#deeaff}
+#tag{font-weight:700;font-size:11px;color:var(--gold)}
+#meter{height:4px;background:#32435d;overflow:hidden;border-radius:4px;margin-top:10px}
+#fill{height:100%;background:linear-gradient(90deg,#589bff,#62e4b0);transition:width .3s}
+#continue{width:100%;background:#285bb0;border-color:#5288df;margin-top:8px}
+#lessonButtons button{flex:1;font-size:12px}
+.rule h3{font-size:16px;margin:0 0 8px}
+.foot{font-size:11px;color:#7e94b2;line-height:1.6;margin-top:15px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand"><div class="logo"><svg width="27" height="27" viewBox="0 0 28 28"><path d="M3 4H16M23 4V19M4 24H23" stroke="#a4caff" stroke-width="3" stroke-linecap="round"/><circle cx="10" cy="14" r="5" fill="white"/></svg></div><div><h1>Barricade <span>Pro</span></h1><small>4.0 · PLAY & ACADEMY</small></div></div>
+<button id="new" onclick="newGame()">＋ New Game</button>
+</header>
+<div class="tabs">
+<button id="tab0" class="active" onclick="switchTab(0)">▶ Play</button>
+<button id="tab1" onclick="switchTab(1)">◈ Puzzles</button>
+<button id="tab2" onclick="switchTab(2)">♟ Lessons</button>
+<button id="tab3" onclick="switchTab(3)">☷ Strategy</button>
+</div>
+<div id="arena">
+<div class="row settings" id="settings">
+<select id="level"><option>Beginner</option><option>Intermediate</option><option>Advanced</option><option selected>♛ Unbeatable</option></select>
+<select id="budget"><option value="500">Fast</option><option value="3000" selected>3 sec</option><option value="6000">6 sec</option><option value="15000">15 sec</option></select>
+<label><input id="coach" type="checkbox" checked>Coach</label>
+</div>
+<div id="training" hidden>
+<select id="filter" onchange="randomPuzzle()"><option value="0">All puzzles · Random</option><option value="1">Level 1 · Moves and jumps</option><option value="2">Level 2 · Wall efficiency</option><option value="3">Level 3 · Defensive tactics</option><option value="4">Level 4 · Your previous games</option></select>
+<div id="lessonSelect" hidden>
+<select id="chapter" onchange="lesson(false)"><option>01 · Central jump timing</option><option>02 · Escape an opening wall</option><option>03 · Break the final blockade</option><option>04 · Build the winning maze</option></select>
+<select id="branch" onchange="lesson(true)"></select>
+</div>
+<section class="panel">
+<div class="row"><span id="trainingLabel" class="kicker"></span><span id="tag"></span></div>
+<h2 id="title"></h2><p id="question"></p><div id="meter"><div id="fill"></div></div>
+</section>
+</div>
+<div class="player" id="red"><div class="avatar red">↓</div><div><b id="redName">Red · AI</b> <span id="rp" class="pos"></span><div class="stock" id="rs"></div></div><div class="distance"><strong id="rd"></strong><small>steps to goal</small></div></div>
+<svg id="board" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg"></svg>
+<div class="player active" id="blue"><div class="avatar blue">↑</div><div><b>Pouya · You</b> <span class="pos" id="bp"></span><div class="stock" id="bs"></div></div><div class="distance"><strong id="bd"></strong><small>steps to goal</small></div></div>
+<div id="status" aria-live="polite"></div>
+<div class="controls">
+<button id="M" class="active" onclick="clearMode()"><b>●</b>Move</button>
+<button id="H" class="drag"><b>━━</b>Horizontal</button>
+<button id="V" class="drag"><b>┃</b>Vertical</button>
+</div>
+<button id="confirm" hidden onclick="act(preview)">Confirm wall</button>
+<div class="help">Drag a wall onto the board · Green is legal · Red is forbidden</div>
+<div class="tools"><button id="undo" onclick="undo()">↶ Undo</button><button id="hint" onclick="hint()">✧ Best move</button><button id="pathButton" onclick="paths=!paths;draw()">⌁ Paths</button></div>
+<div class="row" id="lessonButtons" hidden><button onclick="lesson(true)">↻ Restart lesson</button><button id="auto" onclick="demonstrate()">▶ Demonstrate</button></div>
+<section class="panel" id="advice">
+<div class="row"><span class="kicker" id="coachLabel">TACTICAL COACH</span><small id="clock"></small></div>
+<div id="best"></div><div id="reason"></div>
+<div id="progress" hidden><i></i></div>
+<div id="info"></div><div id="feedback"></div>
+</section>
+<button id="continue" hidden onclick="nextTraining()">Next puzzle →</button>
+<div class="metrics"><div><b id="stat1">0</b><small id="label1">Your moves</small></div><div><b id="stat2">0</b><small id="label2">Route advantage</small></div><div><b id="stat3">0</b><small id="label3">Wall advantage</small></div></div>
+<details id="replays"><summary>Replay your previous games</summary><button onclick="newGame(7)">Turn 7 · Test the HH5 defense</button><button onclick="newGame(29)">Turn 29 · Test the old movement loop</button><p>These positions are reconstructed from your screenshots. The opponent calculates its own responses.</p></details>
+<details><summary>Move history & game record</summary><div id="history"></div><div id="recordTools"><textarea id="record" rows="3" spellcheck="false"></textarea><div class="row"><button onclick="copyGame()">Copy game</button><button onclick="loadGame()">Load game</button></div><small id="message"></small></div></details>
+<details><summary>How to play</summary><p>Blue wins on rank 9. Red wins on rank 1. Move one square, jump over an adjacent opponent or place a wall each turn.</p><p>Drag your wall onto the board or tap the orientation and then an intersection. Confirm a green preview. Crossings, overlaps and complete blockades are forbidden.</p><p>HD7 covers D and E between ranks 7 and 8. VG5 separates G and H across ranks 5 and 6.</p><p>Routes show shortest walking distances ignoring pawn occupancy. Actual turn counts can differ because of jumps.</p></details>
+</div>
+<div id="school" hidden></div>
+<div class="foot">Play mode keeps your current match while you visit Academy. Unbeatable is the highest difficulty, with time-limited search. Guided victories demonstrate particular opponent responses. Copy your game record before closing the preview.</div>
+</main>
+<div id="ghost" hidden></div>
+<script>
+function engine(){
+const L="ABCDEFGHI",x=p=>p%9,y=p=>Math.floor(p/9),goal=(p,i)=>y(p)===(i?0:8),name=p=>L[x(p)]+(y(p)+1),id=s=>L.indexOf(s[0])+9*(+s[1]-1);
+const walls=[];
+for(let o of "HV")for(let r=0;r<8;r++)for(let c=0;c<8;c++)walls.push(o+name(c+9*r));
+function fresh(){return {p:[4,76],n:[10,10],w:[],g:Array.from({length:81},(_,a)=>[a-9,a+9,a-1,a+1].filter(b=>b>=0&&b<81&&Math.abs(x(a)-x(b))<=1)),h:[[4],[76]]}}
+function moves(s,i){
+let a=s.p[i],b=s.p[1-i],m=[];
+for(let t of s.g[a]){
+if(t!==b)m.push(t);
+else if(s.g[b].includes(2*b-a))m.push(2*b-a);
+else m.push(...s.g[b].filter(q=>q!==a&&Math.abs(q-b)!==Math.abs(a-b)));
+}
+return m;
+}
+function map(g,i){
+let d=Array(81).fill(99),q=[];
+for(let a=0;a<81;a++)if(goal(a,i)){d[a]=0;q.push(a)}
+for(let a of q)for(let b of g[a])if(d[b]===99){d[b]=d[a]+1;q.push(b)}
+return d;
+}
+function distances(s){return s.d||(s.d=[map(s.g,0),map(s.g,1)])}
+function dist(s,i){return distances(s)[i][s.p[i]]}
+function route(s,i){
+let a=s.p[i],d=distances(s)[i],r=[a];
+while(d[a]>0&&d[a]<99){a=s.g[a].find(b=>d[b]<d[a]);r.push(a)}
+return r;
+}
+function play(s,i,a){
+let p=s.p.slice(),n=s.n.slice(),h=s.h.slice();
+if(typeof a==="number"){p[i]=a;h[i]=h[i].concat(a);return {...s,p,h}}
+if(!n[i])return "No walls remaining";
+if(!walls.includes(a))return "Invalid wall";
+let k=id(a.slice(1)),v=a[0]==="V",u=v?1:9,t=10-u;
+if(s.w.includes((v?"H":"V")+a.slice(1)))return "Walls cannot cross";
+let g=s.g.slice();
+for(let b of [k,k+t]){
+if(!g[b].includes(b+u))return "Walls cannot overlap";
+g[b]=g[b].filter(q=>q!==b+u);g[b+u]=g[b+u].filter(q=>q!==b);
+}
+n[i]--;
+let z={g,p,n,w:s.w.concat(a),h:[[p[0]],[p[1]]]};
+let b0=dist(z,0)===99,b1=dist(z,1)===99;
+if(b0||b1)return "No route for "+(b0&&b1?"either player":b0?"Blue":"Red");
+return z;
+}
+let cache;
+function solve(g){
+if(cache&&cache.g===g)return cache;
+let rev=Array.from({length:13122},()=>[]),v=new Int8Array(13122),d=new Int16Array(13122),left=new Int8Array(13122),q=[];
+for(let i of [0,1])for(let a=0;a<81;a++)for(let b=0;b<81;b++){
+if(a===b||goal(a,i)||goal(b,1-i))continue;
+let k=i*6561+a*81+b,m=moves({g,p:i?[b,a]:[a,b]},i);
+if(m.some(t=>goal(t,i))){v[k]=1;d[k]=1;q.push(k);continue}
+left[k]=m.length;
+for(let t of m)rev[(1-i)*6561+b*81+t].push(k);
+}
+for(let k of q)for(let j of rev[k])if(!v[j]&&(v[k]<0||!--left[j])){v[j]=-v[k];d[j]=d[k]+1;q.push(j)}
+return cache={g,v,d};
+}
+const blockers={};
+for(let w of walls){
+let a=id(w.slice(1)),d=w[0]==="H"?9:1;
+for(let k of [a,a+10-d]){
+let key=k*81+k+d;
+if(!blockers[key])blockers[key]=[];
+blockers[key].push(w);
+}
+}
+function choices(s,i,full){
+let j=1-i,A=s.p[i],B=s.p[j],m=moves(s,i);
+if(!s.n[i])return m;
+if(full||dist(s,j)<=2||s.g[A].includes(B))return m.concat(walls);
+let set=new Set();
+for(let side of [j,i]){
+let r=route(s,side);
+for(let k=1;k<r.length;k++){
+let u=r[k-1],v=r[k];
+for(let w of blockers[Math.min(u,v)*81+Math.max(u,v)]){
+if(side===j)set.add(w);else set.add((w[0]==="H"?"V":"H")+w.slice(1));
+}
+}
+}
+return m.concat([...set]);
+}
+function choose(s,i,ms=3000,level=3){
+const WIN=50000;
+let start=performance.now(),end=start+ms,j=1-i,A=s.p[i],B=s.p[j],h=s.h[i],nodes=0,tt=new Map(),depth=0;
+let available=moves(s,i),winning=available.find(a=>goal(a,i));
+let result=(a,why,extra={})=>({a,why,depth,nodes,time:Math.round(performance.now()-start),...extra});
+if(winning!==undefined)return result(winning,"Immediate win");
+let repeat=a=>h.slice(-10).filter(b=>b===a).length;
+let cost=a=>distances(s)[i][a]*100+Math.min(65,repeat(a)*15+(a===h[h.length-2]?22:0))+Math.abs(x(a)-4);
+if(!s.n[i]&&!s.n[j]){
+let {v,d}=solve(s.g),key=j*6561+B*81;
+let score=a=>-v[key+a]*(100000-d[key+a])*10000-cost(a);
+let a=available.sort((a,b)=>score(b)-score(a))[0],t=i*6561+A*81+B;
+return result(a,"Exact endgame",{outcome:v[t],plies:d[t]});
+}
+function rank(z,t,full,root=false){
+let u=1-t,arr=[],f=dist(z,t),b=dist(z,u);
+for(let a of choices(z,t,full)){
+let r=play(z,t,a);if(typeof r==="string")continue;
+nodes++;
+let P=r.p[t],Q=r.p[u],d=distances(r),own=d[t][P],opp=d[u][Q];
+let next=moves(r,u),bad=next.some(l=>goal(l,u)),won=goal(P,t);
+let jump=next.some(l=>d[u][l]<opp-1);
+let free=r.g[P].filter(q=>d[t][q]<own).length-r.g[Q].filter(q=>d[u][q]<opp).length;
+let penalty=root&&typeof a==="number"?Math.min(115,repeat(a)*27+(a===h[h.length-2]?32:0)):0;
+let score=(opp-own)*100+(r.n[t]-r.n[u])*46+free*9+(Math.abs(x(Q)-4)-Math.abs(x(P)-4))*2-(jump?96:0);
+let net=opp-b-own+f-1;
+arr.push({a,r,own,bad,won,net,penalty,score:won?WIN:bad?-WIN+1:score,order:score-penalty+(won?1e6:bad?-1e6:0)});
+}
+arr.sort((a,b)=>b.order-a.order);
+if(arr.some(c=>!c.bad||c.won))arr=arr.filter(c=>!c.bad||c.won);
+return arr;
+}
+let opts=rank(s,i,true,true);
+if(!opts.length)return result(null,"No move");
+if(level===0)return result(opts[Math.floor(Math.random()*Math.min(3,opts.length))].a,"Practice");
+let far=Math.abs(x(A)-x(B))+Math.abs(y(A)-y(B))>=3;
+if(!s.n[i]&&(far||repeat(A)>1||opts.every(c=>c.bad))){
+let p=opts.slice().sort((a,b)=>cost(a.a)-cost(b.a))[0];
+if(p.own<dist(s,i))return result(p.a,"Route progress");
+}
+if(opts.length===1)return result(opts[0].a,"Only safe reply");
+let top=opts[0],base=dist(s,i);depth=1;
+if(level===1)return result(top.a,"Static evaluation");
+for(let c of opts){
+let replies=rank(c.r,j,true);
+c.reply=replies.length?replies[0].a:undefined;
+c.floor=-(replies.length?replies[0].score:-WIN);
+c.guard=c.floor-c.penalty+.18*c.order;
+}
+opts.sort((a,b)=>b.guard-a.guard);
+top=opts[0];depth=2;
+let roots=opts.filter((c,k)=>k<16||typeof c.a==="number"||c.net>0);
+let key=(r,t)=>t+"|"+r.p+"|"+r.n+"|"+r.w.slice().sort().join("");
+const timeout={};
+function neg(z,t,n,alpha,beta,ply){
+if(performance.now()>end)throw timeout;
+if(moves(z,t).some(a=>goal(a,t)))return WIN-ply;
+let k=key(z,t),old=tt.get(k),alpha0=alpha,beta0=beta;
+if(old&&old.n>=n){
+if(old.type===0)return old.val;
+if(old.type===1)alpha=Math.max(alpha,old.val);else beta=Math.min(beta,old.val);
+if(alpha>=beta)return old.val;
+}
+let arr=rank(z,t,false);
+if(!arr.length)return -WIN+ply;
+if(n===1)return arr[0].score===-WIN+1?-WIN+ply+1:arr[0].score;
+let best=-Infinity,action;
+let branch=arr.filter((c,k)=>k<7||c.net>0||typeof c.a==="number"||(old&&c.a===old.action));
+if(old)branch.sort((a,b)=>Number(b.a===old.action)-Number(a.a===old.action));
+for(let c of branch){
+let v=-neg(c.r,1-t,n-1,-beta,-alpha,ply+1);
+if(v>best){best=v;action=c.a}
+alpha=Math.max(alpha,best);if(alpha>=beta)break;
+}
+if(tt.size<45000)tt.set(k,{action,n,val:best,type:best<=alpha0?-1:best>=beta0?1:0});
+return best;
+}
+try{
+for(let n=3;n<=(level===2?4:12);n++){
+let pick=top,high=-Infinity;
+for(let c of roots){
+let val=-neg(c.r,j,n-1,-Infinity,Infinity,1);
+let v=Math.abs(val)>40000?val+Math.max(-.4,Math.min(.4,c.order/10000)):val*.76+.24*c.guard-c.penalty*.76;
+if(v>high){high=v;pick=c}
+}
+depth=n;top=pick;
+if(Math.abs(high)>40000)break;
+}
+}catch(e){if(e!==timeout)throw e}
+if(top.bad||top.floor<-40000){
+let arms=opts.filter(c=>typeof c.a==="number").sort((a,b)=>cost(a.a)-cost(b.a));
+if(arms.length&&arms[0].own<base)top=arms[0];
+}
+return result(top.a,"Tactical search",{reply:top.reply,checked:opts.length});
+}
+return {fresh,choose,play,distances,moves,goal,name,id,walls,x,y,solve,route,dist};
+}
+const E=engine(),$=a=>document.getElementById(a),B=$("board"),L="ABCDEFGHI",X=p=>40+40*E.x(p),Y=p=>360-40*E.y(p);
+const fmt=a=>typeof a==="number"?E.name(a):a,code=a=>a.length===2?E.id(a):a,colors=["#69acff","#ff7581"],rand=a=>a[Math.floor(Math.random()*a.length)];
+let S,turn=0,base=0,log=[],stack=[],saved=null,tab=0,busy=false,over="",mode="M",preview=null,proposed=null,err="",drag=null,highlight=null,best=null,paths=false,job=0,worker=null,timer,pending=false,review="",notice="",puzzle,original,hints=0,attempts=0,xp=0,solved=0,streak=0,previous=-1,step=0,line=[],chapter=0,branch=0,auto=false,autoTimer;
+function valid(s,i,a){
+if(typeof a==="number"&&!E.moves(s,i).includes(a))return "Illegal pawn move";
+return E.play(s,i,a);
+}
+function fromLine(str){
+let s=E.fresh();
+if(str)str.split(" ").forEach((c,k)=>{s=valid(s,k%2,code(c));if(typeof s==="string")throw Error(c+" "+s)});
+return s;
+}
+function custom(a,b,w="",n=[5,5]){
+let s=E.fresh();s.p=[E.id(a),E.id(b)];s.n=[20,20];
+if(w)for(let c of w.split(" "))s=E.play(s,0,c);
+s.n=n;s.h=s.p.map(p=>[p]);return s;
+}
+function initial(b){
+if(b===29)return custom("F7","C6","HA8 HC8 HE8 VF7 VE6 HG6 HF5 HH5 VE4 HD3 VC3 VE2 VA2 HB2 VC1",[5,0]);
+if(b===7)return fromLine("E2 E8 E3 E7 E4 E6 HE3 HD6 VD4 HE4 VE5 HF5 HC5");
+return E.fresh();
+}
+function cancelSearch(){
+job++;if(worker)worker.terminate();worker=null;clearInterval(timer);$("clock").textContent="";$("progress").hidden=true;
+}
+function search(i,cb){
+cancelSearch();let k=job,t=performance.now(),lv=i?$("level").selectedIndex:3,ms=+$("budget").value;
+if(lv===2)ms=Math.min(ms,750);
+if(!i)ms=Math.min(ms,2200);
+$("progress").hidden=false;
+timer=setInterval(()=>{$("clock").textContent=((performance.now()-t)/1000).toFixed(1)+"s"},100);
+function finish(r){if(k!==job)return;cancelSearch();cb(r)}
+function fallback(){
+if(k!==job)return;
+if(worker)worker.terminate();worker=null;
+setTimeout(()=>{if(k===job)finish(E.choose(S,i,Math.min(ms,750),lv))},30);
+}
+try{
+let src="const E=("+engine.toString()+")();onmessage=e=>postMessage(E.choose(...e.data))";
+let url=URL.createObjectURL(new Blob([src],{type:"text/javascript"}));
+worker=new Worker(url);URL.revokeObjectURL(url);
+worker.onmessage=e=>finish(e.data);
+worker.onerror=e=>{e.preventDefault();fallback()};
+worker.postMessage([S,i,ms,lv]);
+}catch(e){fallback()}
+}
+function say(title,text,info="",extra=""){
+$("best").textContent=title;$("reason").textContent=text;$("info").textContent=info;$("feedback").textContent=extra;
+}
+function analyze(){
+if(tab!==0||over||turn||!$("coach").checked)return;
+best=null;say("Analyzing…","You can play while the coach evaluates your position.","",review);
+search(0,r=>{
+best=r.a;if(best===null)return;
+let z=E.play(S,0,best),d=E.dist(z,0)-E.dist(S,0),g=E.dist(z,1)-E.dist(S,1);
+let why=typeof best==="number"?(E.goal(best,0)?"Win immediately by reaching rank 9.":d<0?"Reduce your route by "+(-d)+" steps while preserving your walls.":"Reposition for the next encounter."):"Red +"+g+" steps. Blue +"+d+" steps. Net gain after spending a turn is "+(g-d-1)+".";
+if(r.outcome!==undefined)why=["Red can force a win","Draw with best play","Blue can force a win"][r.outcome+1]+(r.plies?" in "+r.plies+" individual moves.":".");
+if(r.reply!==undefined)why+=" Watch for "+fmt(r.reply)+" in reply.";
+say(typeof best==="number"?"Move to "+fmt(best):"Place "+best,why,r.why+(r.depth?" · Depth "+r.depth:"")+(r.nodes?" · "+r.nodes.toLocaleString()+" evaluations":""),review);
+if(pending){pending=false;hint()}
+});
+}
+function clear(){
+mode="M";preview=null;proposed=null;err="";drag=null;highlight=null;notice="";pending=false;$("ghost").hidden=true;
+}
+function clearMode(){clear();draw()}
+function advance(a){
+let z=valid(S,turn,a);if(typeof z==="string")throw Error(z);
+if(!turn)stack.push({s:S,k:log.length,review});
+S=z;log.push(a);
+if(E.goal(S.p[turn],turn))over=turn?"Red wins":"You win!";
+turn=1-turn;
+}
+function run(){
+cancelSearch();clear();busy=!!turn&&!over;best=null;draw();record();
+if(over){say(over,"The game ended on "+fmt(log[log.length-1])+". Start another match or undo your last turn.","",review);return}
+if(!turn){analyze();return}
+say("Red is thinking…","Checking available walls, shortest routes and tactical replies.","",review);
+search(1,r=>{
+if(r.a===null){busy=false;notice="No response found";draw();return}
+let d=E.dist(S,1);advance(r.a);
+review+=" Red played "+fmt(r.a)+" ("+d+" → "+E.dist(S,1)+" steps).";
+if(base===7&&log.length===1&&r.a==="HH5")review="Red protected its corridor with HH5. Your old HA5 combination would now trap both players.";
+run();
+});
+}
+function newGame(b=0,actions=[]){
+let z=initial(b),t=+(b===7),finished=false;
+for(let a of actions){
+if(finished)throw Error("Moves after victory");
+z=valid(z,t,a);if(typeof z==="string")throw Error(z);
+finished=E.goal(z.p[t],t);t=1-t;
+}
+cancelSearch();stopAuto();tab=0;saved=null;layout();
+S=initial(b);turn=+(b===7);base=b;log=[];stack=[];review="";over="";busy=false;paths=false;
+if(b)$("level").selectedIndex=3;
+for(let a of actions)advance(a);
+run();window.scrollTo(0,0);
+}
+function switchTab(n){
+if(n===tab)return;
+if(tab===0)saved={S,turn,base,log,stack,over,review,paths};
+cancelSearch();stopAuto();clear();tab=n;busy=false;layout();
+if(n===0){
+if(saved){S=saved.S;turn=saved.turn;base=saved.base;log=saved.log;stack=saved.stack;over=saved.over;review=saved.review;paths=saved.paths;run()}
+else newGame();
+}else if(n===1)randomPuzzle();
+else if(n===2)lesson(false);
+else school();
+}
+function layout(){
+for(let k=0;k<4;k++)$("tab"+k).classList.toggle("active",k===tab);
+$("arena").hidden=tab===3;$("school").hidden=tab!==3;
+$("settings").hidden=tab!==0;$("training").hidden=tab===0;
+$("filter").hidden=tab!==1;$("lessonSelect").hidden=tab!==2;
+$("lessonButtons").hidden=tab!==2;$("continue").hidden=tab===0;
+$("replays").hidden=tab!==0;$("recordTools").hidden=tab!==0;
+$("redName").textContent=tab===0?"Red · AI":"Red · Opponent";
+$("coachLabel").textContent=tab===0?"TACTICAL COACH":tab===1?"PUZZLE COACH":"LESSON COACH";
+$("hint").textContent=tab===0?"✧ Best move":"✧ Hint";
+$("undo").textContent=tab===1?"↻ Retry":"↶ Undo";
+}
+function act(a){
+if(busy||over||a==null)return;
+let z=valid(S,0,a);
+if(typeof z==="string"){notice=z;draw();return}
+if(tab===1){puzzleMove(a,z);return}
+if(tab===2){lessonMove(a,z);return}
+let old=best;advance(a);
+review="You played "+fmt(a)+"."+(old===a?" Coach’s first choice.":old!==null?" Coach preferred "+fmt(old)+".":"");
+run();
+}
+function undo(){
+if(preview){clearMode();return}
+if(tab===1){S=original;over="";log=[];clear();$("fill").style.width="0%";say("Try again","Find a move that satisfies the objective.");draw();return}
+if(tab===2){
+stopAuto();if(!step)return;
+step--;log=line.slice(0,2*step);S=fromLine(log.join(" "));over="";clear();lessonUI();say("Position restored","Try the previous decision again.");draw();return;
+}
+let h=stack.pop();if(!h)return;
+S=h.s;log.length=h.k;turn=0;review=h.review;over="";run();
+}
+function record(){
+if(tab===0)$("record").value="B3 "+base+"\n"+log.map(fmt).join(" ");
+let html="",k=0,n=tab===0?(base===7?7:base+1):1;
+if(tab===0&&base===7){html='<div class="historyrow">7.<span style="color:#7eb7ff">HC5</span><span style="color:#ff8c96">'+(log.length?fmt(log[0]):"…")+"</span></div>";k++;n++}
+for(;k<log.length;k+=2){
+html+='<div class="historyrow">'+n+'.<span style="color:#7eb7ff">'+fmt(log[k])+'</span><span style="color:#ff8c96">'+(k+1<log.length?fmt(log[k+1]):"…")+"</span></div>";n++;
+}
+$("history").innerHTML=html||"No moves yet.";$("history").scrollTop=1e5;
+}
+async function copyGame(){
+record();let a=$("record");a.select();
+try{await navigator.clipboard.writeText(a.value);$("message").textContent="Game copied."}catch{$("message").textContent="Record selected. Use Copy to save it."}
+}
+function loadGame(){
+try{
+let [tag,b,...actions]=$("record").value.trim().toUpperCase().split(/\s+/);
+if(tag!=="B3"||!["0","7","29"].includes(b))throw Error("Invalid B3 record");
+newGame(+b,actions.map(a=>/^[A-I][1-9]$/.test(a)?E.id(a):a));
+}catch(e){$("message").textContent=e.message}
+}
+const old="E2 E8 E3 E7 E4 E6 HE3 HD6 VD4 HE4 VE5 HF5 HC5 E5";
+const actual="E2 E8 E3 E7 E4 E6 HE3 HE4 VD4 HG4 HG3 HH5 VD6 HF7 HH1 HH7";
+const puzzles=[
+[1,"Take the jump",()=>{let c=rand(["C","D","E","F","G"]),r=rand([3,4,5,6]);return custom(c+r,c+(r+1))},"Advance two ranks in one turn.",(s,a,z)=>typeof a==="number"&&E.y(a)-E.y(s.p[0])===2,"Look behind the adjacent opponent.","A straight jump saves a complete movement turn."],
+[1,"Blocked jump",()=>{let c=rand([2,3,4,5]),r=rand([3,4,5]);return custom(L[c]+r,L[c]+(r+1),"H"+L[c]+(r+1))},"Choose the diagonal jump with an open forward continuation.",(s,a,z)=>typeof a==="number"&&E.y(a)===E.y(s.p[0])+1&&E.x(a)!==E.x(s.p[0])&&z.g[a].includes(a+9),"Compare both diagonal landing squares.","A blocked straight jump allows diagonal movement. Choose the side with the better exit."],
+[1,"Win immediately",()=>custom(rand(["B8","D8","F8","H8"]),rand(["A2","C2","E2","G2"])),"Red threatens to win. Find your immediate victory.",(s,a,z)=>E.goal(z.p[0],0),"Check your own goal first.","The game ends the instant you reach rank 9."],
+[1,"Control the encounter",()=>custom("E4","E6"),"Use a horizontal wall to delay Red by one step without delaying Blue.",(s,a,z)=>typeof a==="string"&&a[0]==="H"&&E.dist(z,1)===E.dist(s,1)+1&&E.dist(z,0)===E.dist(s,0),"Consider a wall behind your own pawn.","You can change jump timing and protect your own route simultaneously."],
+[2,"Edge punishment",()=>custom("F5","A"+rand([3,4,5,6])),"Add two steps to Red's route without slowing Blue.",(s,a,z)=>typeof a==="string"&&E.dist(z,1)-E.dist(s,1)===2&&E.dist(z,0)===E.dist(s,0),"Use the boundary as one side of the barrier.","The edge removes an escape direction."],
+[2,"Extend the barrier",()=>custom("I5","B6","HA4"),"Extend the horizontal barrier and add two steps to Red.",(s,a,z)=>a==="HC4","The existing wall ends at B.","Connected walls create a longer detour than isolated walls."],
+[2,"Find the nearest exit",()=>custom("E4","A6","HE4"),"Shorten your route with a pawn move despite the wall ahead.",(s,a,z)=>typeof a==="number"&&E.dist(z,0)<E.dist(s,0),"Compare the left and right endpoints.","A sideways move can shorten your real distance."],
+[3,"Emergency defense",()=>custom("F7","A2","",[1,0]),"Prevent Red from winning next turn and create a winning race.",(s,a,z)=>typeof a==="string"&&!E.moves(z,1).some(p=>E.goal(p,1))&&E.dist(z,1)>E.dist(z,0),"Use the left boundary.","Red needs three walking moves. Blue needs two."],
+[3,"Protect a crossing",()=>custom("E6","A5"),"Place a vertical wall that prevents Red's future HE7 wall without delaying Blue.",(s,a,z)=>typeof a==="string"&&a[0]==="V"&&typeof E.play(z,1,"HE7")==="string"&&E.dist(z,0)===E.dist(s,0),"Use the center of the threatened wall.","Crossing is forbidden, so a preventive wall can protect an important location."],
+[4,"Your six-step trap",()=>fromLine(old),"Recreate your wall that added six steps to Red and zero to Blue.",(s,a,z)=>typeof a==="string"&&E.dist(z,1)-E.dist(s,1)===6&&E.dist(z,0)===E.dist(s,0),"Close the short escape against the left edge.","HA5 forces Red around the long side of your maze."],
+[4,"Your green-wall defense",()=>fromLine(actual),"Make Red's future VG5 illegal by protecting your last route. Keep your current distance.",(s,a,z)=>typeof a==="string"&&E.dist(z,0)===E.dist(s,0)&&E.play(z,1,"VG5")==="No route for Blue","Look at the alternative escape below your pawn.","VG2 and VH2 both work. Closing the upper route would now completely trap you."],
+[4,"Escape your old maze",()=>initial(29),"Find the pawn move that reduces your remaining walking distance.",(s,a,z)=>typeof a==="number"&&E.dist(z,0)===E.dist(s,0)-1,"Your best direction initially points downward.","F6 begins the seven-step route. A geographic retreat can be real progress."]
+];
+function randomPuzzle(force){
+stopAuto();let f=+$("filter").value,pool=puzzles.map((p,i)=>i).filter(i=>!f||puzzles[i][0]===f);
+if(pool.length>1)pool=pool.filter(i=>i!==previous);
+let k=typeof force==="number"?force:rand(pool);
+previous=k;puzzle=puzzles[k];S=puzzle[2]();original=S;turn=0;over="";busy=false;log=[];hints=0;attempts=0;paths=false;clear();
+$("trainingLabel").textContent="RANDOM PUZZLE";$("tag").textContent="Level "+puzzle[0];$("title").textContent=puzzle[1];$("question").textContent=puzzle[3];$("fill").style.width="0%";$("continue").textContent="Skip puzzle →";
+say("Your challenge","Play a move on the board. Use Hint for a clue or tap it twice to reveal a solution.");
+draw();
+}
+function solutions(){
+return E.moves(S,0).concat(E.walls).filter(a=>{let z=E.play(S,0,a);return typeof z!=="string"&&puzzle[4](S,a,z)});
+}
+function puzzleMove(a,z){
+attempts++;
+if(!puzzle[4](S,a,z)){
+streak=0;
+say("Try again","Your move changes Blue's route by "+(E.dist(z,0)-E.dist(S,0))+" and Red's by "+(E.dist(z,1)-E.dist(S,1))+". Recheck the objective.");
+clear();draw();return;
+}
+let answers=solutions().map(fmt),points=hints>=2?0:hints===1?5*puzzle[0]:attempts===1?15*puzzle[0]:8*puzzle[0];
+xp+=points;solved++;streak=attempts===1&&!hints?streak+1:0;
+S=z;log=[a];over="✓ Puzzle solved";clear();
+$("fill").style.width="100%";$("continue").textContent="Next random puzzle →";
+say("Correct! +"+points+" XP",puzzle[6],answers.length<8?"Accepted moves · "+answers.join(", "):"");
+draw();
+}
+const lines=[
+["E2 E8 E3 E7 E4 E6 HE3 E5 E6 D5 E7 D4 E8 D3 E9","E2 E8 E3 E7 E4 E6 HE3 D6 E5 D5 E6 D4 E7 D3 E8 D2 E9"],
+["E2 E8 E3 HD3 F3 E7 F4 E6 F5 E5 F6 E4 F7 F4 F8 F3 F9","E2 E8 E3 HE3 D3 E7 D4 E6 D5 E5 D6 E4 D7 D4 D8 D3 D9"],
+["E2 E8 E3 E7 E4 D7 E5 D6 E6 D5 E7 D4 E8 HD8 F8 D3 F9","E2 E8 E3 E7 E4 D7 E5 D6 E6 D5 E7 D4 E8 HE8 D8 D3 D9"],
+["E2 E8 E3 E7 E4 E6 HE3 HD6 VD4 HE4 VE5 HF5 HC5 E5 HA5 HH7 HG3 HF7 VD7 HG4 F4 E6 G4 D6 H4 C6 HB6 B6 I4 A6 I5 A7 H5 B7 H6 C7 G6 HF6 H6 D7 H7 D8 G7 D9 F7 E9 E7 HE8 E8 HG8 F8 F9 G8 G9 H8 H9 I8 G9 I9","E2 E8 E3 E7 E4 E6 HE3 HD6 VD4 HE4 VE5 HF5 HC5 E5 HA5 HH7 HG3 HF7 VD7 HG4 F4 E6 G4 D6 H4 C6 HB6 B6 I4 A6 I5 A7 H5 B7 H6 C7 G6 HF6 H6 D7 H7 D8 G7 D9 F7 E9 E7 F9 E8 HE8 F8 G9 G8 H9 G9"]
+];
+const branches=[["A · Red advances into the jump","B · Red sidesteps to D6"],["A · Red blocks D and E","B · Red blocks E and F"],["A · Red blocks the left exit","B · Red blocks the right exit"],["A · Red builds a double barrier","B · Red delays its blockade"]];
+function lesson(keep){
+stopAuto();chapter=$("chapter").selectedIndex;
+if(!keep)$("branch").innerHTML=branches[chapter].map(t=>"<option>"+t+"</option>").join("");
+branch=$("branch").selectedIndex;line=lines[chapter][branch].split(" ");step=0;S=E.fresh();log=[];turn=0;busy=false;over="";hints=0;paths=false;clear();
+lessonUI();say("Guided training","Follow the instructions above the board. Demonstrate plays the entire example.");draw();
+}
+function explanation(){
+let k=step,t=line[k*2];
+if(k===0)return "Open through the center. Keep all ten walls until a concrete tactical opportunity appears.";
+if(k===1)return "Advance again while the central lane is clear.";
+if(chapter===0){
+if(k===2)return "Leave one empty square between the two pawns.";
+if(k===3)return "Do not offer Red a jump. Place a wall directly behind yourself across E and F.";
+if(k===4)return branch?"Red moved sideways. Take the vacant central square.":"Red approached you. Jump over it immediately.";
+}
+if(chapter===1&&k===2)return branch?"Red blocked E and F. Escape through the nearer left endpoint.":"Red blocked D and E. Escape through the nearer right endpoint.";
+if(chapter===2){
+if(k===3)return "Red left the center. Advance without offering a forward jump.";
+if(k===6)return "Reach rank 8 and force Red to address your immediate winning threat.";
+if(k===7)return branch?"Red covered E and F. Use D8.":"Red covered D and E. Use F8.";
+}
+if(chapter===3){
+let notes={2:"Reach the central encounter at E4.",3:"Delay the encounter with a wall behind your pawn.",4:"Begin a vertical divider between D and E.",5:"Build a second divider between E and F to shape the corridor.",6:"Start blocking the left-hand escape across C and D.",7:"Red committed to E5. Complete the barrier against the left edge.",8:"Restrict the lower escape across G and H.",9:"Extend the upper divider between D and E. This adds four steps to Red.",10:"Your maze is established. Begin walking right.",13:"Red reached C6. Close the escape above it across B and C.",14:"Move to the right edge to access the opening.",15:"Turn upward through the gap.",16:"Follow rank 5 leftward.",17:"Advance through the opening at H6.",18:"Travel left toward the upper opening.",19:"Red changed the geometry with HF6. Reverse your previous move to escape.",20:"Move upward through H7.",21:"Continue left toward the open crossing.",23:"Reach E7. You are approaching the final blockade.",24:"Advance to E8 and inspect Red's response.",25:"Go around the right endpoint of the new wall.",26:"Stay below the barrier and move right.",27:branch?"The goal above G8 is available. Finish now.":"Continue to H8 because G and H remain blocked.",28:"Reach I8 beyond the barrier.",29:"Win immediately at I9."};
+if(notes[k])return notes[k];
+}
+if(t&&t.length===2&&t.endsWith("9"))return "Take the available winning square immediately.";
+return "Follow the open route. Preserve your walls and keep checking whether Red can jump or block your lane.";
+}
+function lessonUI(){
+$("trainingLabel").textContent="GUIDED GAME "+(chapter+1)+" · "+(branch?"B":"A");
+$("tag").textContent=over?"Victory":"Turn "+(step+1)+" / "+Math.ceil(line.length/2);
+$("title").textContent=$("chapter").selectedOptions[0].textContent;
+$("question").textContent=over?"You completed this example. Try the alternative opponent response.":explanation();
+$("fill").style.width=100*step/Math.ceil(line.length/2)+"%";
+$("continue").textContent=over?(branch?"Next chapter →":"Alternative response →"):"Show and play this move →";
+}
+function lessonMove(a,z){
+let required=line[step*2];
+if(fmt(a)!==required){
+say("Try another continuation","Your move is legal. This example follows a different plan. Use Hint to reveal the instructional move.");clear();draw();return;
+}
+let red=line[step*2+1],why=explanation(),d=E.dist(z,1)-E.dist(S,1);
+S=z;log.push(a);
+if(red){S=valid(S,1,code(red));log.push(code(red))}
+step++;hints=0;clear();
+if(E.goal(S.p[0],0)){
+over="✓ Guided victory";stopAuto();say("Victory on turn "+step,"You completed the winning sequence. Try the other opponent response.");
+}else say("✓ "+required+" played","Red answered "+red+"."+(typeof a==="string"?" Your wall added "+d+" steps to Red.":""),"",auto?why:"");
+lessonUI();draw();
+}
+function stopAuto(){auto=false;clearTimeout(autoTimer);$("auto").textContent="▶ Demonstrate"}
+function demonstrate(){
+if(auto){stopAuto();draw();return}
+if(over)lesson(true);auto=true;$("auto").textContent="Ⅱ Pause";
+function tick(){
+if(!auto||over||tab!==2)return;
+let a=code(line[step*2]);highlight=a;
+if(typeof a==="string"){mode=a[0];peek(a)}
+draw();
+autoTimer=setTimeout(()=>{if(!auto)return;act(a);if(!over)autoTimer=setTimeout(tick,2100)},1100);
+}
+tick();
+}
+function nextTraining(){
+if(tab===1){randomPuzzle();return}
+stopAuto();
+if(!over){act(code(line[step*2]));return}
+if(!branch){$("branch").selectedIndex=1;lesson(true)}
+else{$("chapter").selectedIndex=(chapter+1)%4;lesson(false)}
+}
+function hint(){
+if(over||busy)return;
+let a;
+if(tab===0){
+if(best===null){pending=true;if(!$("coach").checked)$("coach").click();return}
+a=best;
+}else{
+hints++;
+if(hints===1){say("Strategic hint",tab===1?puzzle[5]:explanation());return}
+a=tab===1?solutions()[0]:code(line[step*2]);
+if(a===undefined)return;
+say("Suggested move · "+fmt(a),tab===1?puzzle[5]:explanation());
+}
+highlight=a;mode=typeof a==="string"?a[0]:"M";peek(mode==="M"?null:a);draw();
+}
+function school(){
+let rules=[
+["Central opposition","One empty square separates the pawns.","Consider a useful wall before volunteering a jump.",3],
+["Jump timing","Red steps directly in front of you.","Check the straight jump before spending a wall.",0],
+["Blocked jumps","A wall blocks the square behind Red.","Choose the diagonal with a clear continuation.",1],
+["Edge punishment","Red travels along an outer column.","Use the boundary to force two sideways steps.",4],
+["Connected barriers","A wall already forces Red to detour.","Extend it if your own escape stays efficient.",5],
+["Protect your route","A wall threatens your most important crossing.","Consider a perpendicular wall through that intersection.",8],
+["Last-route protection","Red threatens to close your upper escape.","See whether you can legally eliminate the alternative route first.",10],
+["Emergency defense","Red is one move from winning.","Check your own immediate win, then prevent every winning response.",7],
+["Maze construction","Red has entered a narrow corridor.","Close the shorter opening while leaving a longer legal escape.",9],
+["Necessary retreats","A new wall changes your route.","Recalculate the shortest path, even if it initially goes backward.",11]
+];
+$("school").innerHTML='<div class="panel"><span class="kicker">STRATEGY SCHOOL</span><h2>Recognize the pattern</h2><p>Before every move, check immediate wins, jump timing, remaining walls and the strongest opposing response.</p><p style="color:#ffda8e">Wall value = extra Red steps − extra Blue steps − 1.</p><p>This is a quick estimate. Future combinations and defensive walls can justify a negative immediate value.</p></div>'+rules.map((r,k)=>'<div class="rule"><h3>'+(k+1)+'. '+r[0]+'</h3><p style="color:#ffacb4"><b>IF</b> '+r[1]+'</p><p style="color:#79e8bd"><b>THEN</b> '+r[2]+'</p><button onclick="practice('+r[3]+')">Practice this pattern →</button></div>').join("");
+}
+function practice(k){switchTab(1);$("filter").value="0";randomPuzzle(k);window.scrollTo(0,0)}
+function point(e){let p=B.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(B.getScreenCTM().inverse())}
+function snap(e){
+let p=point(e),clamp=a=>Math.max(0,Math.min(7,Math.round(a)));
+if(p.x<29||p.x>371||p.y<29||p.y>371)return null;
+return mode+E.name(clamp((p.x-60)/40)+9*clamp((340-p.y)/40));
+}
+function peek(w){preview=w;proposed=null;err="";if(!w)return;let z=E.play(S,0,w);if(typeof z==="string")err=z;else proposed=z}
+for(let o of ["H","V"]){
+let el=$(o);
+el.onpointerdown=e=>{
+if(busy||over||auto||drag||!S.n[0]||e.button!==0)return;
+e.preventDefault();clear();mode=o;drag={id:e.pointerId,x:e.clientX,y:e.clientY};el.setPointerCapture(e.pointerId);draw();
+};
+el.onpointermove=e=>{
+if(!drag||drag.id!==e.pointerId)return;
+if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>7)drag.moved=true;
+if(!drag.moved)return;
+let w=snap(e),g=$("ghost");g.hidden=!!w;
+Object.assign(g.style,{left:e.clientX+"px",top:e.clientY+"px",width:o==="H"?"72px":"8px",height:o==="H"?"8px":"72px"});
+if(w!==preview){peek(w);draw()}
+};
+el.onpointerup=e=>{
+if(!drag||drag.id!==e.pointerId)return;
+let moved=drag.moved;drag=null;$("ghost").hidden=true;
+if(moved){peek(snap(e));if(proposed){act(preview);return}let message=err;clear();notice=message}
+draw();
+};
+el.onpointercancel=clearMode;
+el.onclick=e=>{if(e.detail===0&&!busy&&!over&&!auto){clear();mode=o;draw()}};
+}
+B.onclick=e=>{
+if(busy||over||drag||auto)return;
+notice="";
+let p=point(e);
+if(mode==="M"){
+let a=Math.round((p.x-40)/40),b=Math.round((360-p.y)/40);
+if(a>=0&&a<9&&b>=0&&b<9&&E.moves(S,0).includes(a+b*9))act(a+b*9);
+}else{
+let w=snap(e);
+if(w&&w===preview&&proposed)act(w);else{peek(w);draw()}
+}
+};
+function draw(){
+let z=proposed||S,s='<defs>';
+for(let i=0;i<2;i++)s+='<radialGradient id="orb'+i+'" cx="30%" cy="20%" r="85%"><stop stop-color="'+(i?'#ffc9b6':'#ccedff')+'"/><stop offset=".55" stop-color="'+colors[i]+'"/><stop offset="1" stop-color="'+(i?'#c02e47':'#205ab7')+'"/></radialGradient>';
+s+='</defs><rect x="18" y="18" width="364" height="364" rx="13" fill="#0a1018" stroke="#33445b"/>';
+function txt(a,b,t,c="#8da4c2"){s+='<text x="'+a+'" y="'+b+'" text-anchor="middle" font-size="11" font-weight="650" fill="'+c+'">'+t+'</text>'}
+function rect(a,b,w,h,c,r=6){s+='<rect x="'+(a-w/2)+'" y="'+(b-h/2)+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+c+'"/>'}
+function dot(a,b,r,c){s+='<circle cx="'+a+'" cy="'+b+'" r="'+r+'" fill="'+c+'"/>'}
+for(let a=0;a<9;a++){txt(X(a),12,L[a]);txt(8,Y(9*a)+4,a+1)}
+for(let p=0;p<81;p++){
+rect(X(p),Y(p),34,34,p>71?"#203f65":p<9?"#432933":p%2?"#232e40":"#273447");
+if(p>71||p<9)rect(X(p),Y(p)+(p<9?14:-14),22,2,p>71?"#4976a7":"#894453");
+}
+for(let i=0;i<2;i++){
+let key=i?"r":"b",delta=E.dist(z,i)-E.dist(S,i);
+$(key+"p").textContent=E.name(S.p[i]);
+$(key+"d").textContent=E.dist(z,i)+(delta?" (+"+delta+")":"");
+$(i?"red":"blue").classList.toggle("active",turn===i&&!over);
+$(key+"s").innerHTML=Array.from({length:10},(_,k)=>'<i style="background:'+(k<S.n[i]?colors[i]:"#374257")+'"></i>').join("")+'<small>'+S.n[i]+'/10</small>';
+if(paths||preview)s+='<polyline points="'+E.route(z,i).map(p=>(X(p)+(i?3:-3))+","+Y(p)).join(" ")+'" fill="none" stroke="'+colors[i]+'" stroke-width="3" opacity=".85" stroke-dasharray="4 5"/>';
+}
+if(mode!=="M")for(let k=0;k<72;k++)if(E.x(k)<8)dot(X(k)+20,Y(k)-20,2.5,"#91a5bd");
+function wall(w,c){let a=E.id(w.slice(1)),h=w[0]==="H";rect(X(a)+20,Y(a)-20,h?77:7,h?7:77,c,3.5)}
+for(let w of S.w)wall(w,w===log[log.length-1]?"#ffacb2":"#d5e1ee");
+if(preview){
+let p=E.id(preview.slice(1)),c=err?"#ff4761":highlight===preview?"#ffda82":"#4aefab";
+wall(preview,c);dot(X(p)+20,Y(p)-20,9,c);txt(X(p)+20,Y(p)-16,err?"×":"✓","#10202b");
+}
+if(!busy&&!over&&mode==="M")for(let p of E.moves(S,0)){
+let gold=highlight===p;
+dot(X(p),Y(p),13,gold?"#ffd36c33":"#68b2ff20");dot(X(p),Y(p),gold?8:5.5,gold?"#ffd473":colors[0]);
+}
+S.p.forEach((p,i)=>{
+dot(X(p),Y(p)+2,14,"#0d121a88");dot(X(p),Y(p),13,"url(#orb"+i+")");txt(X(p),Y(p)+4,i?"↓":"↑","white");
+if(!over&&turn===i)s+='<circle cx="'+X(p)+'" cy="'+Y(p)+'" r="15.5" fill="none" stroke="'+colors[i]+'" stroke-width="1.5"/>';
+});
+B.innerHTML=s;
+$("status").textContent=over||(busy?"Red is thinking…":notice||err||(preview?"✓ "+preview+" · "+(drag?"Release to place":"Tap again to confirm"):mode==="M"?"Your turn · Blue moves upward":"Choose a wall intersection"));
+$("status").style.color=notice||err?"#ff8994":preview||over?"#75e9b8":busy?"#ff969d":"#a9cbff";
+$("confirm").hidden=!proposed||!!drag||auto;
+for(let o of ["M","H","V"]){$(o).classList.toggle("active",mode===o);$(o).disabled=busy||!!over||auto||(o!=="M"&&!S.n[0])}
+$("hint").disabled=busy||!!over||auto;$("undo").disabled=tab===0?!stack.length&&!preview:tab===2?!step&&!preview:false;
+$("continue").disabled=auto;$("level").disabled=$("budget").disabled=busy;
+$("advice").hidden=tab===0&&!$("coach").checked;
+$("pathButton").style.color=paths?"#79baff":"#e4edff";
+let vals=tab===1?[solved,streak,xp]:[tab===0?(base===7?7:base)+Math.ceil((log.length-(base===7?1:0))/2):step,E.dist(S,1)-E.dist(S,0),S.n[0]-S.n[1]];
+let labels=tab===1?["Solved","First-try streak","XP"]:["Your moves","Route advantage","Wall advantage"];
+vals.forEach((v,k)=>{
+$("stat"+(k+1)).textContent=(tab!==1&&k>0&&v>0?"+":"")+v;
+$("stat"+(k+1)).style.color=tab===1?"#79dfbb":k===0?"#eef5ff":v>0?"#6ce6b4":v<0?"#ff8b96":"#eef5ff";
+$("label"+(k+1)).textContent=labels[k];
+});
+if(tab!==0)record();
+}
+$("coach").onchange=()=>{if(!busy&&!over){cancelSearch();best=null;if($("coach").checked)analyze();else pending=false}draw()};
+$("budget").onchange=()=>{if(!busy&&!over)analyze()};
+newGame();
+</script>
+</body>
+</html>
