@@ -145,7 +145,7 @@ textarea{width:100%;margin-top:8px;font:12px monospace;background:#101722;resize
 <script>
 const E=engine(),$=a=>document.getElementById(a),B=$("board"),L="ABCDEFGHI",X=p=>40+40*E.x(p),Y=p=>360-40*E.y(p);
 const fmt=a=>typeof a==="number"?E.name(a):a,code=a=>a.length===2?E.id(a):a,colors=["#69acff","#ff7581"],rand=a=>a[Math.floor(Math.random()*a.length)];
-let S,turn=0,base=0,log=[],stack=[],saved=null,tab=0,busy=false,over="",mode="M",preview=null,proposed=null,err="",drag=null,highlight=null,best=null,paths=false,job=0,worker=null,timer,pending=false,review="",notice="",puzzle,original,hints=0,attempts=0,xp=0,solved=0,streak=0,previous=-1,step=0,line=[],chapter=0,branch=0,auto=false,autoTimer;
+let S,turn=0,base=0,log=[],keys=[],stack=[],saved=null,tab=0,busy=false,over="",mode="M",preview=null,proposed=null,err="",drag=null,highlight=null,best=null,paths=false,job=0,worker=null,timer,pending=false,review="",notice="",puzzle,original,hints=0,attempts=0,xp=0,solved=0,streak=0,previous=-1,step=0,line=[],chapter=0,branch=0,auto=false,autoTimer;
 function valid(s,i,a){
 if(typeof a==="number"&&!E.moves(s,i).includes(a))return "Illegal pawn move";
 return E.play(s,i,a);
@@ -209,16 +209,19 @@ function clear(){
 mode="M";preview=null;proposed=null;err="";drag=null;highlight=null;notice="";pending=false;$("ghost").hidden=true;
 }
 function clearMode(){clear();draw()}
+function posKey(s,t){return t+"|"+s.p+"|"+s.n+"|"+s.w.slice().sort().join("")}
 function advance(a){
 let z=valid(S,turn,a);if(typeof z==="string")throw Error(z);
-if(!turn)stack.push({s:S,k:log.length,review});
+if(!turn)stack.push({s:S,k:log.length,kk:keys.length,review});
 S=z;log.push(a);
 if(E.goal(S.p[turn],turn))over=turn?"Red wins":"You win!";
 turn=1-turn;
+let k=posKey(S,turn);keys.push(k);
+if(!over&&keys.filter(q=>q===k).length>=3)over="Draw by repetition";
 }
 function run(){
 cancelSearch();clear();busy=!!turn&&!over;best=null;draw();record();
-if(over){say(over,"The game ended on "+fmt(log[log.length-1])+". Start another match or undo your last turn.","",review);return}
+if(over){say(over,over.startsWith("Draw")?"The same position occurred three times. Start another match or undo your last turn.":"The game ended on "+fmt(log[log.length-1])+". Start another match or undo your last turn.","",review);return}
 if(!turn){analyze();return}
 say("Red is thinking…","Checking available walls, shortest routes and tactical replies.","",review);
 search(1,r=>{
@@ -237,17 +240,17 @@ z=valid(z,t,a);if(typeof z==="string")throw Error(z);
 finished=E.goal(z.p[t],t);t=1-t;
 }
 cancelSearch();stopAuto();tab=0;saved=null;layout();
-S=initial(b);turn=+(b===7);base=b;log=[];stack=[];review="";over="";busy=false;paths=false;
+S=initial(b);turn=+(b===7);base=b;log=[];stack=[];review="";over="";busy=false;paths=false;keys=[posKey(S,turn)];
 if(b)$("level").selectedIndex=3;
 for(let a of actions)advance(a);
 run();window.scrollTo(0,0);
 }
 function switchTab(n){
 if(n===tab)return;
-if(tab===0)saved={S,turn,base,log,stack,over,review,paths};
+if(tab===0)saved={S,turn,base,log,keys,stack,over,review,paths};
 cancelSearch();stopAuto();clear();tab=n;busy=false;layout();
 if(n===0){
-if(saved){S=saved.S;turn=saved.turn;base=saved.base;log=saved.log;stack=saved.stack;over=saved.over;review=saved.review;paths=saved.paths;run()}
+if(saved){S=saved.S;turn=saved.turn;base=saved.base;log=saved.log;keys=saved.keys;stack=saved.stack;over=saved.over;review=saved.review;paths=saved.paths;run()}
 else newGame();
 }else if(n===1)randomPuzzle();
 else if(n===2)lesson(false);
@@ -283,7 +286,7 @@ stopAuto();if(!step)return;
 step--;log=line.slice(0,2*step);S=fromLine(log.join(" "));over="";clear();lessonUI();say("Position restored","Try the previous decision again.");draw();return;
 }
 let h=stack.pop();if(!h)return;
-S=h.s;log.length=h.k;turn=0;review=h.review;over="";run();
+S=h.s;log.length=h.k;keys.length=h.kk;turn=0;review=h.review;over="";run();
 }
 function record(){
 if(tab===0)$("record").value="B3 "+base+"\n"+log.map(fmt).join(" ");
