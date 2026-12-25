@@ -2,7 +2,7 @@
   "name": "barricade-training",
   "private": true,
   "scripts": {
-    "test": "node test/rules.test.js",
+    "test": "node test/rules.test.js && node test/search.test.js",
     "arena": "node test/arena.js"
   }
 }
